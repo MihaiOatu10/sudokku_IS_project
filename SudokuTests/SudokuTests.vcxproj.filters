@@ -24,9 +24,6 @@
     <ClCompile Include="MenuTests.cpp">
       <Filter>Tests</Filter>
     </ClCompile>
-    <ClCompile Include="MenuListenerTests.cpp">
-      <Filter>Tests</Filter>
-    </ClCompile>
     <ClCompile Include="BoardTests.cpp">
       <Filter>Tests</Filter>
     </ClCompile>
@@ -59,9 +56,6 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="mocks\MockMenuListener.h">
-      <Filter>Mocks</Filter>
-    </ClInclude>
     <ClInclude Include="mocks\MockPuzzleGenerator.h">
       <Filter>Mocks</Filter>
     </ClInclude>

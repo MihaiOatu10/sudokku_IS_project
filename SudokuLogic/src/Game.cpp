@@ -3,6 +3,7 @@
 #include "PuzzleGenerator.h"
 #include "Solver.h"
 
+#include <algorithm>
 #include <random>
 #include <stdexcept>
 
@@ -40,6 +41,19 @@ Game::Game(EDifficulty difficulty, IPuzzleGenerator& puzzleGenerator)
     : m_difficulty(difficulty), m_puzzle(puzzleGenerator.Generate(difficulty)), m_solution(Solve(m_puzzle)),
       m_board(m_puzzle)
 {
+}
+
+void Game::AddListener(IGameListener* listener)
+{
+    if (listener != nullptr && std::ranges::find(m_listeners, listener) == m_listeners.end())
+    {
+        m_listeners.push_back(listener);
+    }
+}
+
+void Game::RemoveListener(IGameListener* listener)
+{
+    std::erase(m_listeners, listener);
 }
 
 EDifficulty Game::GetDifficulty() const
@@ -123,12 +137,21 @@ void Game::UpdateState(std::size_t row, std::size_t column)
         ++m_mistakeCount;
         if (m_mistakeCount >= kMaxMistakes)
         {
-            m_state = EGameState::Lost;
+            EndGame(EGameState::Lost);
         }
     }
     else if (m_board == m_solution)
     {
-        m_state = EGameState::Won;
+        EndGame(EGameState::Won);
+    }
+}
+
+void Game::EndGame(EGameState state)
+{
+    m_state = state;
+    for (IGameListener* listener : m_listeners)
+    {
+        listener->OnGameOver(state);
     }
 }
 

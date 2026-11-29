@@ -49,7 +49,6 @@
   <ItemGroup>
     <ClCompile Include="DifficultyTests.cpp" />
     <ClCompile Include="MenuTests.cpp" />
-    <ClCompile Include="MenuListenerTests.cpp" />
     <ClCompile Include="BoardTests.cpp" />
     <ClCompile Include="SolverTests.cpp" />
     <ClCompile Include="PuzzleGeneratorTests.cpp" />
@@ -61,7 +60,6 @@
     <ClCompile Include="..\SudokuGUI\src\Button.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="mocks\MockMenuListener.h" />
     <ClInclude Include="mocks\MockPuzzleGenerator.h" />
     <ClInclude Include="helpers\BoardHelpers.h" />
     <ClInclude Include="helpers\GameCreationTests.h" />

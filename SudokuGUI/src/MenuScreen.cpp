@@ -23,13 +23,6 @@ MenuScreen::MenuScreen(IMenu& menu, const sf::Font& font)
     InitializeDifficultyButtons(font);
     InitializePromptText();
     Refresh();
-
-    m_menu.AddListener(this);
-}
-
-MenuScreen::~MenuScreen()
-{
-    m_menu.RemoveListener(this);
 }
 
 void MenuScreen::HandleMouseMove(sf::Vector2f mousePosition)
@@ -50,6 +43,7 @@ void MenuScreen::HandleClick(sf::Vector2f mousePosition)
             m_menu.SelectDifficulty(difficulty);
         }
     }
+    Refresh();
 
     if (m_playButton.Contains(mousePosition))
     {
@@ -73,18 +67,6 @@ void MenuScreen::Draw(sf::RenderTarget& target) const
         target.draw(m_promptText);
     }
 }
-
-void MenuScreen::OnDifficultySelected(EDifficulty)
-{
-    Refresh();
-}
-
-void MenuScreen::OnPlayUnlocked()
-{
-    Refresh();
-}
-
-void MenuScreen::OnScreenChanged(EScreen) {}
 
 void MenuScreen::Refresh()
 {

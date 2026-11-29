@@ -32,7 +32,7 @@
     <ClInclude Include="include\SudokuLogic\EDifficulty.h" />
     <ClInclude Include="include\SudokuLogic\EScreen.h" />
     <ClInclude Include="include\SudokuLogic\IMenu.h" />
-    <ClInclude Include="include\SudokuLogic\IMenuListener.h" />
+    <ClInclude Include="include\SudokuLogic\IGameListener.h" />
     <ClInclude Include="src\Menu.h" />
     <ClInclude Include="include\SudokuLogic\BoardConstants.h" />
     <ClInclude Include="include\SudokuLogic\IGame.h" />

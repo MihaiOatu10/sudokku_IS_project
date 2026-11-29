@@ -5,6 +5,7 @@
 #include "SudokuLogic/IGame.h"
 
 #include <optional>
+#include <vector>
 
 namespace sudoku
 {
@@ -13,6 +14,9 @@ class Game : public IGame
 {
 public:
     Game(EDifficulty difficulty, IPuzzleGenerator& puzzleGenerator);
+
+    void AddListener(IGameListener* listener) override;
+    void RemoveListener(IGameListener* listener) override;
 
     EDifficulty GetDifficulty() const override;
     int GetCellValue(std::size_t row, std::size_t column) const override;
@@ -29,7 +33,9 @@ public:
 private:
     bool CanEnterValue(std::size_t row, std::size_t column, int value) const;
     void UpdateState(std::size_t row, std::size_t column);
+    void EndGame(EGameState state);
 
+    std::vector<IGameListener*> m_listeners;
     EDifficulty m_difficulty;
     Board m_puzzle;
     Board m_solution;

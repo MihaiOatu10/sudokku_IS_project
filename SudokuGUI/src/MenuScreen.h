@@ -3,9 +3,7 @@
 #include "TitleText.h"
 
 #include "SudokuLogic/EDifficulty.h"
-#include "SudokuLogic/EScreen.h"
 #include "SudokuLogic/IMenu.h"
-#include "SudokuLogic/IMenuListener.h"
 
 #include <SFML/Graphics.hpp>
 
@@ -15,19 +13,14 @@
 
 namespace sudoku::gui
 {
-class MenuScreen : public IMenuListener
+class MenuScreen
 {
   public:
     MenuScreen(IMenu& menu, const sf::Font& font);
-    ~MenuScreen() override;
 
     void HandleMouseMove(sf::Vector2f mousePosition);
     void HandleClick(sf::Vector2f mousePosition);
     void Draw(sf::RenderTarget& target) const;
-
-    void OnDifficultySelected(EDifficulty difficulty) override;
-    void OnPlayUnlocked() override;
-    void OnScreenChanged(EScreen screen) override;
 
   private:
     void Refresh();

@@ -4,6 +4,7 @@
 #include "SudokuLogic/ECellState.h"
 #include "SudokuLogic/EDifficulty.h"
 #include "SudokuLogic/EGameState.h"
+#include "SudokuLogic/IGameListener.h"
 
 #include <cstddef>
 #include <memory>
@@ -19,6 +20,9 @@ public:
     static std::unique_ptr<IGame> Produce(EDifficulty difficulty);
 
     virtual ~IGame() = default;
+
+    virtual void AddListener(IGameListener* listener) = 0;
+    virtual void RemoveListener(IGameListener* listener) = 0;
 
     virtual EDifficulty GetDifficulty() const = 0;
     virtual int GetCellValue(std::size_t row, std::size_t column) const = 0;

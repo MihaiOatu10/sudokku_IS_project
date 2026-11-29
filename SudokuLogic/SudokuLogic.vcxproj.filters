@@ -18,7 +18,7 @@
     <ClInclude Include="include\SudokuLogic\IMenu.h">
       <Filter>API</Filter>
     </ClInclude>
-    <ClInclude Include="include\SudokuLogic\IMenuListener.h">
+    <ClInclude Include="include\SudokuLogic\IGameListener.h">
       <Filter>API</Filter>
     </ClInclude>
     <ClInclude Include="src\Menu.h">
