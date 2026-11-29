@@ -54,6 +54,7 @@
     <ClCompile Include="PuzzleGeneratorTests.cpp" />
     <ClCompile Include="GameTests.cpp" />
     <ClCompile Include="GameMoveTests.cpp" />
+    <ClCompile Include="GameListenerTests.cpp" />
     <ClCompile Include="ButtonTests.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -61,8 +62,10 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="mocks\MockPuzzleGenerator.h" />
+    <ClInclude Include="mocks\MockGameListener.h" />
     <ClInclude Include="helpers\BoardHelpers.h" />
     <ClInclude Include="helpers\GameCreationTests.h" />
+    <ClInclude Include="helpers\GameMoveTests.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\external\googletest\googletest\src\gtest-all.cc" />

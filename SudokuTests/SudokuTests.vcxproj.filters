@@ -39,6 +39,9 @@
     <ClCompile Include="GameMoveTests.cpp">
       <Filter>Tests</Filter>
     </ClCompile>
+    <ClCompile Include="GameListenerTests.cpp">
+      <Filter>Tests</Filter>
+    </ClCompile>
     <ClCompile Include="ButtonTests.cpp">
       <Filter>Tests</Filter>
     </ClCompile>
@@ -59,10 +62,16 @@
     <ClInclude Include="mocks\MockPuzzleGenerator.h">
       <Filter>Mocks</Filter>
     </ClInclude>
+    <ClInclude Include="mocks\MockGameListener.h">
+      <Filter>Mocks</Filter>
+    </ClInclude>
     <ClInclude Include="helpers\BoardHelpers.h">
       <Filter>Helpers</Filter>
     </ClInclude>
     <ClInclude Include="helpers\GameCreationTests.h">
+      <Filter>Helpers</Filter>
+    </ClInclude>
+    <ClInclude Include="helpers\GameMoveTests.h">
       <Filter>Helpers</Filter>
     </ClInclude>
   </ItemGroup>
