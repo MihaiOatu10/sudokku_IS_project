@@ -12,9 +12,6 @@ namespace sudoku::test
 class PuzzleGeneratorTests : public ::testing::Test
 {
 protected:
-    static constexpr unsigned kSeed = 7;
-    static constexpr unsigned kOtherSeed = 13;
-
     static Board CreateEasyPuzzle(unsigned seed)
     {
         return PuzzleGenerator(seed).Generate(EDifficulty::Easy);

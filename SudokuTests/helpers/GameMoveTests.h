@@ -15,8 +15,6 @@ namespace sudoku::test
 class GameMoveTests : public GameCreationTests
 {
 protected:
-    static constexpr unsigned kSeed = 7;
-
     static void SetUpTestSuite()
     {
         s_puzzle = PuzzleGenerator(kSeed).Generate(kDifficulty);

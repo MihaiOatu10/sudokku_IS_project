@@ -12,9 +12,6 @@ namespace sudoku::test
 class SolverTests : public ::testing::Test
 {
 protected:
-    static constexpr unsigned kSeed = 7;
-    static constexpr unsigned kOtherSeed = 13;
-
     static Board CreateFilledBoard(unsigned seed)
     {
         Board board;

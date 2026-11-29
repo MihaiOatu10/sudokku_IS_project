@@ -34,20 +34,20 @@ TEST_F(BoardTests, ClearValueEmptiesTheCell)
 
 TEST_F(BoardTests, ValueOutsideOneToNineCannotBeSet)
 {
-    EXPECT_THROW(m_board.SetValue(0, 0, 0), std::invalid_argument);
-    EXPECT_THROW(m_board.SetValue(0, 0, 10), std::invalid_argument);
+    EXPECT_THROW(m_board.SetValue(0, 0, kEmptyValue), std::invalid_argument);
+    EXPECT_THROW(m_board.SetValue(0, 0, kMaxValue + 1), std::invalid_argument);
 }
 
 TEST_F(BoardTests, ReadingOutsideTheBoardThrows)
 {
-    EXPECT_THROW(m_board.GetValue(9, 0), std::out_of_range);
-    EXPECT_THROW(m_board.GetValue(0, 9), std::out_of_range);
+    EXPECT_THROW(m_board.GetValue(kBoardSize, 0), std::out_of_range);
+    EXPECT_THROW(m_board.GetValue(0, kBoardSize), std::out_of_range);
 }
 
 TEST_F(BoardTests, ValueOutsideOneToNineCannotBePlaced)
 {
-    EXPECT_FALSE(m_board.CanPlace(0, 0, 0));
-    EXPECT_FALSE(m_board.CanPlace(0, 0, 10));
+    EXPECT_FALSE(m_board.CanPlace(0, 0, kEmptyValue));
+    EXPECT_FALSE(m_board.CanPlace(0, 0, kMaxValue + 1));
 }
 
 class BoardPlacementTests : public BoardTests

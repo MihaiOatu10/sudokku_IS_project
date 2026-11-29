@@ -11,6 +11,8 @@ namespace sudoku::test
 {
 
 constexpr std::size_t kSolutionLimit = 2;
+constexpr unsigned kSeed = 7;
+constexpr unsigned kOtherSeed = 13;
 
 inline std::array<int, kCellCount> GetValues(const Board& board)
 {

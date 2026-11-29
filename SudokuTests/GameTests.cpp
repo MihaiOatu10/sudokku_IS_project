@@ -1,7 +1,9 @@
+#include "PuzzleGenerator.h"
 #include "helpers/GameCreationTests.h"
 
 #include <gtest/gtest.h>
 
+#include <memory>
 #include <stdexcept>
 
 namespace sudoku::test
@@ -70,15 +72,17 @@ TEST_F(GameTests, GameKeepsItsDifficulty)
 class ProducedGameTests : public ::testing::Test
 {
 protected:
-    std::unique_ptr<IGame> m_game = IGame::Produce(EDifficulty::Easy);
+    static constexpr EDifficulty kDifficulty = EDifficulty::Easy;
+
+    std::unique_ptr<IGame> m_game = IGame::Produce(kDifficulty);
 };
 
 TEST_F(ProducedGameTests, ProducedGameHasTheRequestedDifficulty)
 {
-    EXPECT_EQ(m_game->GetDifficulty(), EDifficulty::Easy);
+    EXPECT_EQ(m_game->GetDifficulty(), kDifficulty);
 }
 
-TEST_F(ProducedGameTests, ProducedEasyGameHasFortyGivenCells)
+TEST_F(ProducedGameTests, ProducedGameHasTheGivenCellCountOfItsDifficulty)
 {
     std::size_t givenCellCount = 0;
     for (std::size_t cellIndex = 0; cellIndex < kCellCount; ++cellIndex)
@@ -88,7 +92,7 @@ TEST_F(ProducedGameTests, ProducedEasyGameHasFortyGivenCells)
             ++givenCellCount;
         }
     }
-    EXPECT_EQ(givenCellCount, 40u);
+    EXPECT_EQ(givenCellCount, PuzzleGenerator::GetGivenCellCount(kDifficulty));
 }
 
 }

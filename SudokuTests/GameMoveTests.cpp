@@ -2,6 +2,8 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
+#include <optional>
 #include <stdexcept>
 
 namespace sudoku::test
@@ -112,6 +114,58 @@ TEST_F(GameMoveTests, FillingEveryEmptyCellCorrectlyWinsTheGame)
     }
 
     EXPECT_EQ(m_game->GetState(), EGameState::Won);
+}
+
+class GameValueCompletionTests : public GameMoveTests
+{
+protected:
+    void FillEmptyCellsOfTheValueExcept(std::optional<std::size_t> skippedCellIndex)
+    {
+        for (std::size_t cellIndex : s_emptyCellIndexes)
+        {
+            if (GetCorrectValue(cellIndex) == m_value && cellIndex != skippedCellIndex)
+            {
+                EnterValue(cellIndex, m_value);
+            }
+        }
+    }
+
+    const int m_value = GetCorrectValue(m_cellIndex);
+};
+
+TEST_F(GameValueCompletionTests, ValueWithAnEmptyCellIsNotCompletedAtStart)
+{
+    EXPECT_FALSE(m_game->IsValueCompleted(m_value));
+}
+
+TEST_F(GameValueCompletionTests, PlacingAValueCorrectlyInAllItsCellsCompletesOnlyThatValue)
+{
+    FillEmptyCellsOfTheValueExcept(std::nullopt);
+
+    for (int value = kMinValue; value <= kMaxValue; ++value)
+    {
+        EXPECT_EQ(m_game->IsValueCompleted(value), value == m_value);
+    }
+}
+
+TEST_F(GameValueCompletionTests, WrongPlacementOfAValueDoesNotCountTowardsCompletingIt)
+{
+    const std::size_t wrongCellIndex = *std::ranges::find_if(
+        s_emptyCellIndexes, [this](std::size_t cellIndex) { return GetCorrectValue(cellIndex) != m_value; });
+
+    FillEmptyCellsOfTheValueExcept(m_cellIndex);
+    EnterValue(wrongCellIndex, m_value);
+
+    EXPECT_EQ(GetCellState(wrongCellIndex), ECellState::Wrong);
+    EXPECT_FALSE(m_game->IsValueCompleted(m_value));
+}
+
+TEST_F(GameValueCompletionTests, ValueOutsideOneToNineIsNeverCompleted)
+{
+    WinGame();
+
+    EXPECT_FALSE(m_game->IsValueCompleted(kEmptyValue));
+    EXPECT_FALSE(m_game->IsValueCompleted(kMaxValue + 1));
 }
 
 }
