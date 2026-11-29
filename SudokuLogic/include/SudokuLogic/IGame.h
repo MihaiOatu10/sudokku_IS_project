@@ -32,6 +32,7 @@ public:
     virtual void SelectCell(std::size_t row, std::size_t column) = 0;
     virtual bool IsCellSelected(std::size_t row, std::size_t column) const = 0;
     virtual void EnterValue(int value) = 0;
+    virtual bool IsValueCompleted(int value) const = 0;
 
     virtual std::size_t GetMistakeCount() const = 0;
     virtual EGameState GetState() const = 0;

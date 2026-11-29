@@ -26,6 +26,7 @@ public:
     void SelectCell(std::size_t row, std::size_t column) override;
     bool IsCellSelected(std::size_t row, std::size_t column) const override;
     void EnterValue(int value) override;
+    bool IsValueCompleted(int value) const override;
 
     std::size_t GetMistakeCount() const override;
     EGameState GetState() const override;

@@ -112,6 +112,22 @@ void Game::EnterValue(int value)
     }
 }
 
+bool Game::IsValueCompleted(int value) const
+{
+    std::size_t correctCount = 0;
+    for (std::size_t row = 0; row < kBoardSize; ++row)
+    {
+        for (std::size_t column = 0; column < kBoardSize; ++column)
+        {
+            if (m_board.GetValue(row, column) == value && m_solution.GetValue(row, column) == value)
+            {
+                ++correctCount;
+            }
+        }
+    }
+    return correctCount == kBoardSize;
+}
+
 std::size_t Game::GetMistakeCount() const
 {
     return m_mistakeCount;
