@@ -34,9 +34,21 @@ std::optional<int> MapKeyToDigit(sf::Keyboard::Key key)
 
 GameScreen::GameScreen(IMenu& menu, const sf::Font& font)
     : m_menu(menu), m_font(font), m_boardView(font, GetBoardTopLeft()), m_numberPad(font, GetNumberPadTopLeft()),
-      m_title(font, kTitleText, kSmallTitleFontSize, kSmallTitleSpacing), m_endPanel(font)
+      m_title(font, kTitleText, kSmallTitleFontSize, kSmallTitleSpacing),
+      m_backButton(font, std::string(kBackButtonLabel), kBackButtonCenter, {kBackButtonWidth, kCornerButtonHeight}),
+      m_endPanel(font)
 {
     m_title.CenterAbove(GetNumberPadTopLeft(), kPadWidth, kTitlePadSpacing);
+}
+
+void GameScreen::Start(IGame& game)
+{
+    game.AddListener(this);
+}
+
+void GameScreen::OnGameOver(EGameState state)
+{
+    m_endPanel.ShowResult(state);
 }
 
 void GameScreen::Draw(sf::RenderTarget& target, const IGame& game) const
@@ -46,14 +58,16 @@ void GameScreen::Draw(sf::RenderTarget& target, const IGame& game) const
     m_numberPad.Draw(target, game);
     m_title.Draw(target);
     DrawDifficultyTitle(target, game);
+    m_backButton.Draw(target);
     if (IsGameOver(game))
     {
-        m_endPanel.Draw(target, game.GetState());
+        m_endPanel.Draw(target);
     }
 }
 
 void GameScreen::HandleMouseMove(sf::Vector2f mousePosition, const IGame& game)
 {
+    m_backButton.UpdateHover(mousePosition);
     if (IsGameOver(game))
     {
         m_endPanel.HandleMouseMove(mousePosition);
@@ -64,12 +78,18 @@ void GameScreen::HandleMouseMove(sf::Vector2f mousePosition, const IGame& game)
 
 void GameScreen::HandleClick(sf::Vector2f mousePosition, IGame& game)
 {
-    if (IsGameOver(game))
+    if (m_backButton.Contains(mousePosition))
     {
-        HandleEndPanelClick(mousePosition);
-        return;
+        ReturnToMenu(game);
     }
-    HandleGameplayClick(mousePosition, game);
+    else if (IsGameOver(game))
+    {
+        HandleEndPanelClick(mousePosition, game);
+    }
+    else
+    {
+        HandleGameplayClick(mousePosition, game);
+    }
 }
 
 void GameScreen::HandleKeyPress(sf::Keyboard::Key key, IGame& game)
@@ -97,12 +117,18 @@ void GameScreen::HandleGameplayClick(sf::Vector2f mousePosition, IGame& game)
     }
 }
 
-void GameScreen::HandleEndPanelClick(sf::Vector2f mousePosition)
+void GameScreen::HandleEndPanelClick(sf::Vector2f mousePosition, IGame& game)
 {
     if (m_endPanel.IsMenuClicked(mousePosition))
     {
-        m_menu.ReturnToMainMenu();
+        ReturnToMenu(game);
     }
+}
+
+void GameScreen::ReturnToMenu(IGame& game)
+{
+    game.RemoveListener(this);
+    m_menu.ReturnToMainMenu();
 }
 
 sf::Vector2f GameScreen::GetNumberPadTopLeft() const

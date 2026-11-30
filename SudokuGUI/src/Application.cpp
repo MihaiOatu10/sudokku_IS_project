@@ -50,7 +50,8 @@ sf::FloatRect CalculateViewport(sf::Vector2u windowSize, sf::Vector2f logicalSiz
 Application::Application()
     : m_window(sf::VideoMode::getDesktopMode(), std::string(kWindowTitle), sf::State::Fullscreen), m_font(LoadFont()),
       m_background(kWindowSize, m_font), m_menu(IMenu::Produce()), m_menuScreen(*m_menu, m_font),
-      m_gameScreen(*m_menu, m_font)
+      m_gameScreen(*m_menu, m_font),
+      m_exitButton(m_font, std::string(kExitButtonLabel), kExitButtonCenter, {kExitButtonWidth, kCornerButtonHeight})
 {
     m_window.setFramerateLimit(kFrameRateLimit);
     sf::View view(kWindowCenter, kWindowSize);
@@ -103,6 +104,7 @@ void Application::HandleEvent(const sf::Event& event)
 
 void Application::HandleMouseMove(sf::Vector2f mousePosition)
 {
+    m_exitButton.UpdateHover(mousePosition);
     if (IsMainMenuShown())
     {
         m_menuScreen.HandleMouseMove(mousePosition);
@@ -115,9 +117,17 @@ void Application::HandleMouseMove(sf::Vector2f mousePosition)
 
 void Application::HandleClick(sf::Vector2f mousePosition)
 {
-    if (IsMainMenuShown())
+    if (m_exitButton.Contains(mousePosition))
+    {
+        m_window.close();
+    }
+    else if (IsMainMenuShown())
     {
         m_menuScreen.HandleClick(mousePosition);
+        if (IsGameShown())
+        {
+            m_gameScreen.Start(GetGame());
+        }
     }
     else if (IsGameShown())
     {
@@ -149,6 +159,7 @@ void Application::Render()
     {
         m_gameScreen.Draw(m_window, GetGame());
     }
+    m_exitButton.Draw(m_window);
     m_window.display();
 }
 

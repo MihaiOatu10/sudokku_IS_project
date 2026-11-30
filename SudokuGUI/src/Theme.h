@@ -188,4 +188,17 @@ inline constexpr std::string_view kMenuButtonLabel = "Menu";
 inline constexpr float kMenuButtonWidth = 180.f;
 inline constexpr float kMenuButtonHeight = 55.f;
 inline constexpr float kMenuButtonOffsetY = 50.f;
+
+inline constexpr float kCornerButtonMargin = 15.f;
+inline constexpr float kCornerButtonHeight = 50.f;
+inline constexpr float kCornerButtonY = kCornerButtonMargin + kCornerButtonHeight / kHalf;
+
+inline constexpr std::string_view kBackButtonLabel = "Back to Menu";
+inline constexpr float kBackButtonWidth = 230.f;
+inline constexpr sf::Vector2f kBackButtonCenter{kCornerButtonMargin + kBackButtonWidth / kHalf, kCornerButtonY};
+
+inline constexpr std::string_view kExitButtonLabel = "Exit";
+inline constexpr float kExitButtonWidth = 110.f;
+inline constexpr sf::Vector2f kExitButtonCenter{kWindowSize.x - kCornerButtonMargin - kExitButtonWidth / kHalf,
+                                                kCornerButtonY};
 }

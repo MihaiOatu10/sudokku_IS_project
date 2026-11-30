@@ -4,6 +4,7 @@
 #include "Theme.h"
 
 #include <string>
+#include <string_view>
 
 namespace sudoku::gui
 {
@@ -23,7 +24,8 @@ std::string_view GetEndMessage(EGameState state)
 }
 
 EndPanel::EndPanel(const sf::Font& font)
-    : m_font(font), m_panel(CreateRoundedRectangle({kEndPanelWidth, kEndPanelHeight}, kEndPanelCornerRadius)),
+    : m_panel(CreateRoundedRectangle({kEndPanelWidth, kEndPanelHeight}, kEndPanelCornerRadius)),
+      m_message(font, std::string(), kEndMessageFontSize),
       m_menuButton(font, std::string(kMenuButtonLabel), kWindowCenter + sf::Vector2f(0.f, kMenuButtonOffsetY),
                    {kMenuButtonWidth, kMenuButtonHeight})
 {
@@ -31,6 +33,16 @@ EndPanel::EndPanel(const sf::Font& font)
     m_panel.setFillColor(kEndPanelColor);
     m_panel.setOutlineColor(kInkColor);
     m_panel.setOutlineThickness(kButtonOutlineThickness);
+
+    m_message.setFillColor(kInkColor);
+    m_message.setStyle(sf::Text::Bold);
+    m_message.setPosition(kWindowCenter + sf::Vector2f(0.f, kEndMessageOffsetY));
+}
+
+void EndPanel::ShowResult(EGameState state)
+{
+    m_message.setString(std::string(GetEndMessage(state)));
+    m_message.setOrigin(m_message.getLocalBounds().getCenter());
 }
 
 void EndPanel::HandleMouseMove(sf::Vector2f mousePosition)
@@ -43,20 +55,10 @@ bool EndPanel::IsMenuClicked(sf::Vector2f position) const
     return m_menuButton.Contains(position);
 }
 
-void EndPanel::Draw(sf::RenderTarget& target, EGameState state) const
+void EndPanel::Draw(sf::RenderTarget& target) const
 {
     target.draw(m_panel);
-    DrawMessage(target, GetEndMessage(state));
+    target.draw(m_message);
     m_menuButton.Draw(target);
-}
-
-void EndPanel::DrawMessage(sf::RenderTarget& target, std::string_view message) const
-{
-    sf::Text text(m_font, std::string(message), kEndMessageFontSize);
-    text.setFillColor(kInkColor);
-    text.setStyle(sf::Text::Bold);
-    text.setOrigin(text.getLocalBounds().getCenter());
-    text.setPosition(kWindowCenter + sf::Vector2f(0.f, kEndMessageOffsetY));
-    target.draw(text);
 }
 }

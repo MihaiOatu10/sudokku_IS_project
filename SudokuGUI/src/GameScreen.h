@@ -1,21 +1,27 @@
 #pragma once
 
 #include "BoardView.h"
+#include "Button.h"
 #include "EndPanel.h"
 #include "NumberPad.h"
 #include "TitleText.h"
 
+#include "SudokuLogic/EGameState.h"
 #include "SudokuLogic/IGame.h"
+#include "SudokuLogic/IGameListener.h"
 #include "SudokuLogic/IMenu.h"
 
 #include <SFML/Graphics.hpp>
 
 namespace sudoku::gui
 {
-class GameScreen
+class GameScreen : public IGameListener
 {
   public:
     GameScreen(IMenu& menu, const sf::Font& font);
+
+    void Start(IGame& game);
+    void OnGameOver(EGameState state) override;
 
     void Draw(sf::RenderTarget& target, const IGame& game) const;
     void HandleMouseMove(sf::Vector2f mousePosition, const IGame& game);
@@ -28,13 +34,15 @@ class GameScreen
     void DrawDifficultyTitle(sf::RenderTarget& target, const IGame& game) const;
     void DrawMistakes(sf::RenderTarget& target, const IGame& game) const;
     void HandleGameplayClick(sf::Vector2f mousePosition, IGame& game);
-    void HandleEndPanelClick(sf::Vector2f mousePosition);
+    void HandleEndPanelClick(sf::Vector2f mousePosition, IGame& game);
+    void ReturnToMenu(IGame& game);
 
     IMenu& m_menu;
     const sf::Font& m_font;
     BoardView m_boardView;
     NumberPad m_numberPad;
     TitleText m_title;
+    Button m_backButton;
     EndPanel m_endPanel;
 };
 }

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Background.h"
+#include "Button.h"
 #include "GameScreen.h"
 #include "MenuScreen.h"
 
@@ -37,5 +38,6 @@ class Application
     std::unique_ptr<IMenu> m_menu;
     MenuScreen m_menuScreen;
     GameScreen m_gameScreen;
+    Button m_exitButton;
 };
 }
