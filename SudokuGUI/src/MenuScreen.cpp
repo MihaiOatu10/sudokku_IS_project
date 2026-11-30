@@ -24,7 +24,6 @@ MenuScreen::MenuScreen(IMenu& menu, const sf::Font& font)
     InitializeTitle();
     InitializeDifficultyButtons(font);
     InitializePromptText();
-    Refresh();
 }
 
 void MenuScreen::HandleMouseMove(sf::Vector2f mousePosition)
@@ -45,7 +44,6 @@ void MenuScreen::HandleClick(sf::Vector2f mousePosition)
             m_menu.SelectDifficulty(difficulty);
         }
     }
-    Refresh();
 
     if (m_playButton.Contains(mousePosition))
     {
@@ -53,8 +51,9 @@ void MenuScreen::HandleClick(sf::Vector2f mousePosition)
     }
 }
 
-void MenuScreen::Draw(sf::RenderTarget& target) const
+void MenuScreen::Draw(sf::RenderTarget& target)
 {
+    RefreshButtons();
     m_title.Draw(target);
 
     for (const auto& [difficulty, button] : m_difficultyButtons)
@@ -70,7 +69,7 @@ void MenuScreen::Draw(sf::RenderTarget& target) const
     }
 }
 
-void MenuScreen::Refresh()
+void MenuScreen::RefreshButtons()
 {
     const std::optional<EDifficulty> selectedDifficulty = m_menu.GetSelectedDifficulty();
     for (auto& [difficulty, button] : m_difficultyButtons)

@@ -20,10 +20,10 @@ class MenuScreen
 
     void HandleMouseMove(sf::Vector2f mousePosition);
     void HandleClick(sf::Vector2f mousePosition);
-    void Draw(sf::RenderTarget& target) const;
+    void Draw(sf::RenderTarget& target);
 
   private:
-    void Refresh();
+    void RefreshButtons();
     void InitializeTitle();
     void InitializeDifficultyButtons(const sf::Font& font);
     void InitializePromptText();
