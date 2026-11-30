@@ -2,6 +2,7 @@
 
 #include "Theme.h"
 
+#include "SudokuLogic/BoardConstants.h"
 #include "SudokuLogic/EDifficulty.h"
 #include "SudokuLogic/EGameState.h"
 
@@ -15,6 +16,19 @@ namespace
 bool IsGameOver(const IGame& game)
 {
     return game.GetState() != EGameState::InProgress;
+}
+
+std::optional<int> MapKeyToDigit(sf::Keyboard::Key key)
+{
+    if (key >= sf::Keyboard::Key::Num1 && key <= sf::Keyboard::Key::Num9)
+    {
+        return static_cast<int>(key) - static_cast<int>(sf::Keyboard::Key::Num1) + kMinValue;
+    }
+    if (key >= sf::Keyboard::Key::Numpad1 && key <= sf::Keyboard::Key::Numpad9)
+    {
+        return static_cast<int>(key) - static_cast<int>(sf::Keyboard::Key::Numpad1) + kMinValue;
+    }
+    return std::nullopt;
 }
 }
 
@@ -56,6 +70,18 @@ void GameScreen::HandleClick(sf::Vector2f mousePosition, IGame& game)
         return;
     }
     HandleBoardClick(mousePosition, game);
+}
+
+void GameScreen::HandleKeyPress(sf::Keyboard::Key key, IGame& game)
+{
+    if (IsGameOver(game))
+    {
+        return;
+    }
+    if (const std::optional<int> digit = MapKeyToDigit(key))
+    {
+        game.EnterValue(*digit);
+    }
 }
 
 void GameScreen::HandleBoardClick(sf::Vector2f mousePosition, IGame& game)

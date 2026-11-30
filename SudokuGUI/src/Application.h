@@ -24,6 +24,7 @@ class Application
     void HandleEvent(const sf::Event& event);
     void HandleMouseMove(sf::Vector2f mousePosition);
     void HandleClick(sf::Vector2f mousePosition);
+    void HandleKeyPress(sf::Keyboard::Key key);
     void Render();
 
     bool IsMainMenuShown() const;

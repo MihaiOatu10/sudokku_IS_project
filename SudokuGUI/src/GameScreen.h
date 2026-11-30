@@ -20,6 +20,7 @@ class GameScreen
     void Draw(sf::RenderTarget& target, const IGame& game) const;
     void HandleMouseMove(sf::Vector2f mousePosition, const IGame& game);
     void HandleClick(sf::Vector2f mousePosition, IGame& game);
+    void HandleKeyPress(sf::Keyboard::Key key, IGame& game);
 
   private:
     sf::Vector2f GetBoardTopLeft() const;

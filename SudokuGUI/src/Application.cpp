@@ -21,16 +21,41 @@ sf::Font LoadFont()
     }
     return font;
 }
+
+sf::FloatRect CalculateViewport(sf::Vector2u windowSize, sf::Vector2f logicalSize)
+{
+    const float windowRatio = static_cast<float>(windowSize.x) / static_cast<float>(windowSize.y);
+    const float logicalRatio = logicalSize.x / logicalSize.y;
+
+    float width = kFullViewport;
+    float height = kFullViewport;
+    float left = 0.f;
+    float top = 0.f;
+
+    if (windowRatio > logicalRatio)
+    {
+        width = logicalRatio / windowRatio;
+        left = (kFullViewport - width) / kHalf;
+    }
+    else
+    {
+        height = windowRatio / logicalRatio;
+        top = (kFullViewport - height) / kHalf;
+    }
+
+    return sf::FloatRect({left, top}, {width, height});
+}
 }
 
 Application::Application()
-    : m_window(sf::VideoMode({kWindowWidth, kWindowHeight}), std::string(kWindowTitle),
-               sf::Style::Titlebar | sf::Style::Close),
-      m_font(LoadFont()),
-      m_background(kWindowSize, m_font),
-      m_menu(IMenu::Produce()), m_menuScreen(*m_menu, m_font), m_gameScreen(*m_menu, m_font)
+    : m_window(sf::VideoMode::getDesktopMode(), std::string(kWindowTitle), sf::State::Fullscreen), m_font(LoadFont()),
+      m_background(kWindowSize, m_font), m_menu(IMenu::Produce()), m_menuScreen(*m_menu, m_font),
+      m_gameScreen(*m_menu, m_font)
 {
     m_window.setFramerateLimit(kFrameRateLimit);
+    sf::View view(kWindowCenter, kWindowSize);
+    view.setViewport(CalculateViewport(m_window.getSize(), kWindowSize));
+    m_window.setView(view);
 }
 
 void Application::Run()
@@ -70,6 +95,10 @@ void Application::HandleEvent(const sf::Event& event)
             HandleClick(m_window.mapPixelToCoords(mouseButton->position));
         }
     }
+    else if (const auto* keyPressed = event.getIf<sf::Event::KeyPressed>())
+    {
+        HandleKeyPress(keyPressed->code);
+    }
 }
 
 void Application::HandleMouseMove(sf::Vector2f mousePosition)
@@ -93,6 +122,18 @@ void Application::HandleClick(sf::Vector2f mousePosition)
     else if (IsGameShown())
     {
         m_gameScreen.HandleClick(mousePosition, GetGame());
+    }
+}
+
+void Application::HandleKeyPress(sf::Keyboard::Key key)
+{
+    if (key == sf::Keyboard::Key::Escape)
+    {
+        m_window.close();
+    }
+    else if (IsGameShown())
+    {
+        m_gameScreen.HandleKeyPress(key, GetGame());
     }
 }
 

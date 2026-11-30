@@ -11,6 +11,7 @@
 
 namespace sudoku::gui
 {
+inline constexpr float kFullViewport = 1.0f;
 inline constexpr float kHalf = 2.0f;
 inline constexpr unsigned kWindowWidth = 1000;
 inline constexpr unsigned kWindowHeight = 700;
