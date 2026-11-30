@@ -43,7 +43,7 @@ void GameScreen::Draw(sf::RenderTarget& target, const IGame& game) const
 {
     m_boardView.Draw(target, game);
     DrawMistakes(target, game);
-    m_numberPad.Draw(target);
+    m_numberPad.Draw(target, game);
     m_title.Draw(target);
     DrawDifficultyTitle(target, game);
     if (IsGameOver(game))
@@ -59,7 +59,7 @@ void GameScreen::HandleMouseMove(sf::Vector2f mousePosition, const IGame& game)
         m_endPanel.HandleMouseMove(mousePosition);
         return;
     }
-    m_numberPad.HandleMouseMove(mousePosition);
+    m_numberPad.HandleMouseMove(mousePosition, game);
 }
 
 void GameScreen::HandleClick(sf::Vector2f mousePosition, IGame& game)
@@ -69,7 +69,7 @@ void GameScreen::HandleClick(sf::Vector2f mousePosition, IGame& game)
         HandleEndPanelClick(mousePosition);
         return;
     }
-    HandleBoardClick(mousePosition, game);
+    HandleGameplayClick(mousePosition, game);
 }
 
 void GameScreen::HandleKeyPress(sf::Keyboard::Key key, IGame& game)
@@ -84,14 +84,14 @@ void GameScreen::HandleKeyPress(sf::Keyboard::Key key, IGame& game)
     }
 }
 
-void GameScreen::HandleBoardClick(sf::Vector2f mousePosition, IGame& game)
+void GameScreen::HandleGameplayClick(sf::Vector2f mousePosition, IGame& game)
 {
     if (const std::optional<CellPosition> cell = m_boardView.FindCellAt(mousePosition))
     {
         game.SelectCell(cell->row, cell->column);
         return;
     }
-    if (const std::optional<int> value = m_numberPad.FindValueAt(mousePosition))
+    if (const std::optional<int> value = m_numberPad.FindValueAt(mousePosition, game))
     {
         game.EnterValue(*value);
     }
@@ -116,8 +116,7 @@ sf::Vector2f GameScreen::GetBoardTopLeft() const
 {
     const float totalWidth = kBoardPixelSize + kPadBoardSpacing + kPadWidth;
 
-    return {(static_cast<float>(kWindowWidth) - totalWidth) / kHalf,
-            (static_cast<float>(kWindowHeight) - kBoardPixelSize) / kHalf};
+    return {(kWindowSize.x - totalWidth) / kHalf, (kWindowSize.y - kBoardPixelSize) / kHalf};
 }
 
 void GameScreen::DrawDifficultyTitle(sf::RenderTarget& target, const IGame& game) const

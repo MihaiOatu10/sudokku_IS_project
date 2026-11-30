@@ -1,8 +1,9 @@
 #include "BoardView.h"
 
 #include "RoundedRectangle.h"
-#include "SudokuLogic/BoardConstants.h"
 #include "Theme.h"
+
+#include "SudokuLogic/BoardConstants.h"
 
 #include <string>
 

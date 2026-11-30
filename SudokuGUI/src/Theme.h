@@ -1,9 +1,8 @@
 #pragma once
 
-#include <SFML/Graphics.hpp>
-
 #include "SudokuLogic/BoardConstants.h"
-#include "SudokuLogic/EDifficulty.h"
+
+#include <SFML/Graphics.hpp>
 
 #include <array>
 #include <cstddef>
@@ -105,7 +104,7 @@ inline constexpr std::array kDigitDoodles{
     DigitDoodle{'2', {330.f, 660.f}, sf::degrees(9.f), kPastelPink},
 };
 
-inline constexpr float kTitleFontSize = 80.f;
+inline constexpr unsigned kTitleFontSize = 80;
 inline constexpr float kTitleOutlineThickness = 3.f;
 inline constexpr float kTitleY = 50.f;
 inline constexpr float kTitleSpacing = 60.f;
@@ -128,7 +127,7 @@ inline constexpr std::string_view kPlayButtonLabel = "Play";
 inline constexpr float kPlayButtonWidth = 250.f;
 inline constexpr float kPlayButtonHeight = 60.f;
 inline constexpr float kPlayButtonMargin = 40.f;
-inline constexpr float kPromptFontSize = 20.f;
+inline constexpr unsigned kPromptFontSize = 20;
 inline constexpr float kPromptMargin = 15.f;
 
 inline constexpr sf::Color kPromptTextColor{100, 100, 100};

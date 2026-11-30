@@ -1,7 +1,9 @@
 #include "MenuScreen.h"
+
 #include "Theme.h"
 
 #include <optional>
+#include <string>
 
 namespace sudoku::gui
 {
@@ -14,10 +16,10 @@ float GetCenteredX(float width)
 }
 
 MenuScreen::MenuScreen(IMenu& menu, const sf::Font& font)
-    : m_menu(menu), m_title(font, kTitleText, static_cast<unsigned int>(kTitleFontSize), kTitleSpacing),
+    : m_menu(menu), m_title(font, kTitleText, kTitleFontSize, kTitleSpacing),
       m_playButton(font, std::string(kPlayButtonLabel), sf::Vector2f(kWindowCenter.x, GetPlayButtonY()),
                    sf::Vector2f(kPlayButtonWidth, kPlayButtonHeight)),
-      m_promptText(font, std::string(kPromptMessage), static_cast<unsigned int>(kPromptFontSize))
+      m_promptText(font, std::string(kPromptMessage), kPromptFontSize)
 {
     InitializeTitle();
     InitializeDifficultyButtons(font);

@@ -1,4 +1,5 @@
 #pragma once
+
 #include "Button.h"
 #include "TitleText.h"
 
@@ -7,7 +8,6 @@
 
 #include <SFML/Graphics.hpp>
 
-#include <string>
 #include <utility>
 #include <vector>
 

@@ -4,11 +4,21 @@
 
 #include "SudokuLogic/BoardConstants.h"
 
+#include <ranges>
 #include <string>
 #include <utility>
 
 namespace sudoku::gui
 {
+
+namespace
+{
+auto GetVisibleButtons(auto& buttons, const IGame& game)
+{
+    return buttons | std::views::filter([&game](const auto& entry) { return !game.IsValueCompleted(entry.first); });
+}
+}
+
 NumberPad::NumberPad(const sf::Font& font, sf::Vector2f topLeft)
 {
     const sf::Vector2f buttonSize{kPadButtonSize, kPadButtonSize};
@@ -26,17 +36,17 @@ NumberPad::NumberPad(const sf::Font& font, sf::Vector2f topLeft)
     }
 }
 
-void NumberPad::HandleMouseMove(sf::Vector2f mousePosition)
+void NumberPad::HandleMouseMove(sf::Vector2f mousePosition, const IGame& game)
 {
-    for (auto& [value, button] : m_buttons)
+    for (auto& [value, button] : GetVisibleButtons(m_buttons, game))
     {
         button.UpdateHover(mousePosition);
     }
 }
 
-std::optional<int> NumberPad::FindValueAt(sf::Vector2f position) const
+std::optional<int> NumberPad::FindValueAt(sf::Vector2f position, const IGame& game) const
 {
-    for (const auto& [value, button] : m_buttons)
+    for (const auto& [value, button] : GetVisibleButtons(m_buttons, game))
     {
         if (button.Contains(position))
         {
@@ -46,9 +56,9 @@ std::optional<int> NumberPad::FindValueAt(sf::Vector2f position) const
     return std::nullopt;
 }
 
-void NumberPad::Draw(sf::RenderTarget& target) const
+void NumberPad::Draw(sf::RenderTarget& target, const IGame& game) const
 {
-    for (const auto& [value, button] : m_buttons)
+    for (const auto& [value, button] : GetVisibleButtons(m_buttons, game))
     {
         button.Draw(target);
     }

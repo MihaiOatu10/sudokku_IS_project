@@ -27,7 +27,7 @@ class GameScreen
     sf::Vector2f GetNumberPadTopLeft() const;
     void DrawDifficultyTitle(sf::RenderTarget& target, const IGame& game) const;
     void DrawMistakes(sf::RenderTarget& target, const IGame& game) const;
-    void HandleBoardClick(sf::Vector2f mousePosition, IGame& game);
+    void HandleGameplayClick(sf::Vector2f mousePosition, IGame& game);
     void HandleEndPanelClick(sf::Vector2f mousePosition);
 
     IMenu& m_menu;
