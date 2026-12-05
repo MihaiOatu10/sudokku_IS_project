@@ -8,9 +8,21 @@
 namespace sudoku
 {
 
+constexpr std::size_t GetCellRow(std::size_t cellIndex)
+{
+    return cellIndex / kBoardSize;
+}
+
+constexpr std::size_t GetCellColumn(std::size_t cellIndex)
+{
+    return cellIndex % kBoardSize;
+}
+
 class Board
 {
 public:
+    static bool IsValidValue(int value);
+
     int GetValue(std::size_t row, std::size_t column) const;
     void SetValue(std::size_t row, std::size_t column, int value);
     void ClearValue(std::size_t row, std::size_t column);

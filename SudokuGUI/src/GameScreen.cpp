@@ -18,32 +18,44 @@ bool IsGameOver(const IGame& game)
     return game.GetState() != EGameState::InProgress;
 }
 
-std::optional<int> MapKeyToDigit(sf::Keyboard::Key key)
+std::optional<int> MapKeyToDigit(sf::Keyboard::Key key, sf::Keyboard::Key firstDigitKey)
 {
-    if (key >= sf::Keyboard::Key::Num1 && key <= sf::Keyboard::Key::Num9)
+    const int distanceFromFirstDigit = static_cast<int>(key) - static_cast<int>(firstDigitKey);
+    if (distanceFromFirstDigit >= 0 && distanceFromFirstDigit <= kMaxValue - kMinValue)
     {
-        return static_cast<int>(key) - static_cast<int>(sf::Keyboard::Key::Num1) + kMinValue;
-    }
-    if (key >= sf::Keyboard::Key::Numpad1 && key <= sf::Keyboard::Key::Numpad9)
-    {
-        return static_cast<int>(key) - static_cast<int>(sf::Keyboard::Key::Numpad1) + kMinValue;
+        return distanceFromFirstDigit + kMinValue;
     }
     return std::nullopt;
+}
+
+std::optional<int> MapKeyToDigit(sf::Keyboard::Key key)
+{
+    if (const std::optional<int> digit = MapKeyToDigit(key, sf::Keyboard::Key::Num1))
+    {
+        return digit;
+    }
+    return MapKeyToDigit(key, sf::Keyboard::Key::Numpad1);
 }
 }
 
 GameScreen::GameScreen(IMenu& menu, const sf::Font& font)
     : m_menu(menu), m_font(font), m_boardView(font, GetBoardTopLeft()), m_numberPad(font, GetNumberPadTopLeft()),
       m_title(font, kTitleText, kSmallTitleFontSize, kSmallTitleSpacing),
+      m_mistakesText(font, std::string(), kMistakesFontSize),
       m_backButton(font, std::string(kBackButtonLabel), kBackButtonCenter, {kBackButtonWidth, kCornerButtonHeight}),
       m_endPanel(font)
 {
     m_title.CenterAbove(GetNumberPadTopLeft(), kPadWidth, kTitlePadSpacing);
+    InitializeMistakesText();
 }
 
 void GameScreen::Start(IGame& game)
 {
     game.AddListener(this);
+    m_difficultyTitle.emplace(m_font, GetDifficultyName(game.GetDifficulty()), kDifficultyTitleFontSize,
+                              kDifficultyTitleSpacing);
+    m_difficultyTitle->CenterAbove(GetBoardTopLeft(), kBoardPixelSize, kDifficultyTitleBoardSpacing);
+    UpdateMistakesText(game);
 }
 
 void GameScreen::OnGameOver(EGameState state)
@@ -54,10 +66,13 @@ void GameScreen::OnGameOver(EGameState state)
 void GameScreen::Draw(sf::RenderTarget& target, const IGame& game) const
 {
     m_boardView.Draw(target, game);
-    DrawMistakes(target, game);
+    target.draw(m_mistakesText);
     m_numberPad.Draw(target, game);
     m_title.Draw(target);
-    DrawDifficultyTitle(target, game);
+    if (m_difficultyTitle.has_value())
+    {
+        m_difficultyTitle->Draw(target);
+    }
     m_backButton.Draw(target);
     if (IsGameOver(game))
     {
@@ -68,12 +83,11 @@ void GameScreen::Draw(sf::RenderTarget& target, const IGame& game) const
 void GameScreen::HandleMouseMove(sf::Vector2f mousePosition, const IGame& game)
 {
     m_backButton.UpdateHover(mousePosition);
-    if (IsGameOver(game))
+    m_endPanel.HandleMouseMove(mousePosition);
+    if (!IsGameOver(game))
     {
-        m_endPanel.HandleMouseMove(mousePosition);
-        return;
+        m_numberPad.HandleMouseMove(mousePosition, game);
     }
-    m_numberPad.HandleMouseMove(mousePosition, game);
 }
 
 void GameScreen::HandleClick(sf::Vector2f mousePosition, IGame& game)
@@ -100,8 +114,14 @@ void GameScreen::HandleKeyPress(sf::Keyboard::Key key, IGame& game)
     }
     if (const std::optional<int> digit = MapKeyToDigit(key))
     {
-        game.EnterValue(*digit);
+        EnterValue(*digit, game);
     }
+}
+
+void GameScreen::EnterValue(int value, IGame& game)
+{
+    game.EnterValue(value);
+    UpdateMistakesText(game);
 }
 
 void GameScreen::HandleGameplayClick(sf::Vector2f mousePosition, IGame& game)
@@ -113,7 +133,7 @@ void GameScreen::HandleGameplayClick(sf::Vector2f mousePosition, IGame& game)
     }
     if (const std::optional<int> value = m_numberPad.FindValueAt(mousePosition, game))
     {
-        game.EnterValue(*value);
+        EnterValue(*value, game);
     }
 }
 
@@ -145,26 +165,18 @@ sf::Vector2f GameScreen::GetBoardTopLeft() const
     return {(kWindowSize.x - totalWidth) / kHalf, (kWindowSize.y - kBoardPixelSize) / kHalf};
 }
 
-void GameScreen::DrawDifficultyTitle(sf::RenderTarget& target, const IGame& game) const
+void GameScreen::InitializeMistakesText()
 {
-    TitleText difficultyTitle(m_font, GetDifficultyName(game.GetDifficulty()), kDifficultyTitleFontSize,
-                              kDifficultyTitleSpacing);
-    difficultyTitle.CenterAbove(GetBoardTopLeft(), kBoardPixelSize, kDifficultyTitleBoardSpacing);
-    difficultyTitle.Draw(target);
+    m_mistakesText.setFillColor(kInkColor);
+    const sf::Vector2f padTopLeft = GetNumberPadTopLeft();
+    m_mistakesText.setPosition({padTopLeft.x + kPadWidth / kHalf, padTopLeft.y + kPadHeight + kMistakesPadSpacing});
 }
 
-void GameScreen::DrawMistakes(sf::RenderTarget& target, const IGame& game) const
+void GameScreen::UpdateMistakesText(const IGame& game)
 {
-    const std::string label = std::string(kMistakesPrefix) + std::to_string(game.GetMistakeCount()) +
-                              std::string(kMistakesSeparator) + std::to_string(kMaxMistakes);
-    sf::Text text(m_font, label, kMistakesFontSize);
-    text.setFillColor(kInkColor);
-
-    const sf::FloatRect bounds = text.getLocalBounds();
-    text.setOrigin({bounds.getCenter().x, bounds.position.y});
-
-    const sf::Vector2f padTopLeft = GetNumberPadTopLeft();
-    text.setPosition({padTopLeft.x + kPadWidth / kHalf, padTopLeft.y + kPadHeight + kMistakesPadSpacing});
-    target.draw(text);
+    m_mistakesText.setString(std::string(kMistakesPrefix) + std::to_string(game.GetMistakeCount()) +
+                             std::string(kMistakesSeparator) + std::to_string(kMaxMistakes));
+    const sf::FloatRect bounds = m_mistakesText.getLocalBounds();
+    m_mistakesText.setOrigin({bounds.getCenter().x, bounds.position.y});
 }
 }

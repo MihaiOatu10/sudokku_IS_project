@@ -1,8 +1,17 @@
 #include "Application.h"
 
+#include <exception>
+
 int main()
 {
-    sudoku::gui::Application application;
-    application.Run();
+    try
+    {
+        sudoku::gui::Application application;
+        application.Run();
+    }
+    catch (const std::exception&)
+    {
+        return 1;
+    }
     return 0;
 }

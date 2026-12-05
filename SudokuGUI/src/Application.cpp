@@ -133,6 +133,7 @@ void Application::HandleClick(sf::Vector2f mousePosition)
     {
         m_gameScreen.HandleClick(mousePosition, GetGame());
     }
+    HandleMouseMove(mousePosition);
 }
 
 void Application::HandleKeyPress(sf::Keyboard::Key key)

@@ -102,8 +102,8 @@ void Game::EnterValue(int value)
         return;
     }
 
-    const std::size_t row = *m_selectedCellIndex / kBoardSize;
-    const std::size_t column = *m_selectedCellIndex % kBoardSize;
+    const std::size_t row = GetCellRow(*m_selectedCellIndex);
+    const std::size_t column = GetCellColumn(*m_selectedCellIndex);
 
     if (CanEnterValue(row, column, value))
     {
@@ -140,6 +140,11 @@ EGameState Game::GetState() const
 
 bool Game::CanEnterValue(std::size_t row, std::size_t column, int value) const
 {
+    if (!Board::IsValidValue(value))
+    {
+        return false;
+    }
+
     const ECellState cellState = GetCellState(row, column);
     const bool isLocked = cellState == ECellState::Given || cellState == ECellState::Correct;
 
@@ -166,7 +171,8 @@ void Game::UpdateState(std::size_t row, std::size_t column)
 void Game::EndGame(EGameState state)
 {
     m_state = state;
-    for (IGameListener* listener : m_listeners)
+    const std::vector<IGameListener*> listenersToNotify = m_listeners;
+    for (IGameListener* listener : listenersToNotify)
     {
         listener->OnGameOver(state);
     }

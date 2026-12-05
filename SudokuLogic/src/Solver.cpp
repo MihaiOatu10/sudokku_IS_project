@@ -30,8 +30,8 @@ bool Solver::HasConflicts(const Board& board) const
 {
     for (std::size_t cellIndex = 0; cellIndex < kCellCount; ++cellIndex)
     {
-        const std::size_t row = cellIndex / kBoardSize;
-        const std::size_t column = cellIndex % kBoardSize;
+        const std::size_t row = GetCellRow(cellIndex);
+        const std::size_t column = GetCellColumn(cellIndex);
 
         if (!board.IsEmpty(row, column) && !board.CanPlace(row, column, board.GetValue(row, column)))
         {
@@ -50,8 +50,8 @@ bool Solver::Search(Board& board, std::size_t limit, std::size_t& solutionCount)
         return solutionCount >= limit;
     }
 
-    const std::size_t row = *cellIndex / kBoardSize;
-    const std::size_t column = *cellIndex % kBoardSize;
+    const std::size_t row = GetCellRow(*cellIndex);
+    const std::size_t column = GetCellColumn(*cellIndex);
 
     for (int value : GetValuesToTry())
     {
@@ -76,8 +76,8 @@ std::optional<std::size_t> Solver::FindEmptyCellWithFewestOptions(const Board& b
 
     for (std::size_t cellIndex = 0; cellIndex < kCellCount; ++cellIndex)
     {
-        const std::size_t row = cellIndex / kBoardSize;
-        const std::size_t column = cellIndex % kBoardSize;
+        const std::size_t row = GetCellRow(cellIndex);
+        const std::size_t column = GetCellColumn(cellIndex);
 
         if (board.IsEmpty(row, column))
         {

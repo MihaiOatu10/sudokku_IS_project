@@ -60,8 +60,8 @@ bool PuzzleGenerator::TryRemoveValuesKeepingOneSolution(Board& board, std::size_
             return true;
         }
 
-        const std::size_t row = cellIndex / kBoardSize;
-        const std::size_t column = cellIndex % kBoardSize;
+        const std::size_t row = GetCellRow(cellIndex);
+        const std::size_t column = GetCellColumn(cellIndex);
         const int removedValue = board.GetValue(row, column);
 
         board.ClearValue(row, column);

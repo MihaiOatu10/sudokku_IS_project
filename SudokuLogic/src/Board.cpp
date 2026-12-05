@@ -5,12 +5,9 @@
 namespace sudoku
 {
 
-namespace
-{
-bool IsValidValue(int value)
+bool Board::IsValidValue(int value)
 {
     return value >= kMinValue && value <= kMaxValue;
-}
 }
 
 int Board::GetValue(std::size_t row, std::size_t column) const
