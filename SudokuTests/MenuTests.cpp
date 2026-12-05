@@ -118,4 +118,15 @@ TEST_F(MenuInGameTests, PlayAfterReturningToTheMainMenuCreatesANewGame)
     ExpectAGameOfDifficulty(kOtherDifficulty);
 }
 
+TEST_F(MenuInGameTests, PlayDuringAGameKeepsTheCurrentGame)
+{
+    IGame* game = m_menu->GetGame();
+
+    m_menu->SelectDifficulty(kOtherDifficulty);
+    m_menu->Play();
+
+    EXPECT_EQ(m_menu->GetGame(), game);
+    ExpectAGameOfDifficulty(kSelectedDifficulty);
+}
+
 }

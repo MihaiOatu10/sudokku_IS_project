@@ -35,7 +35,7 @@ protected:
         Board board = CreateFilledBoard(kOtherSeed);
         for (std::size_t cellIndex = kBoxSize * kBoardSize; cellIndex < kCellCount; ++cellIndex)
         {
-            board.ClearValue(cellIndex / kBoardSize, cellIndex % kBoardSize);
+            board.ClearValue(GetCellRow(cellIndex), GetCellColumn(cellIndex));
         }
         return board;
     }

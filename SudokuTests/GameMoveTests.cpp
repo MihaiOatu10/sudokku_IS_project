@@ -16,7 +16,7 @@ TEST_F(GameMoveTests, SelectingACellSelectsOnlyThatCell)
 
     for (std::size_t cellIndex = 0; cellIndex < kCellCount; ++cellIndex)
     {
-        EXPECT_EQ(m_game->IsCellSelected(cellIndex / kBoardSize, cellIndex % kBoardSize), cellIndex == m_cellIndex);
+        EXPECT_EQ(m_game->IsCellSelected(GetCellRow(cellIndex), GetCellColumn(cellIndex)), cellIndex == m_cellIndex);
     }
 }
 
@@ -56,6 +56,32 @@ TEST_F(GameMoveTests, EnteringTheSameWrongValueAgainIsNotANewMistake)
     EnterValue(m_cellIndex, GetWrongValue(m_cellIndex));
     EnterValue(m_cellIndex, GetWrongValue(m_cellIndex));
 
+    EXPECT_EQ(m_game->GetMistakeCount(), 1u);
+}
+
+TEST_F(GameMoveTests, DifferentWrongValueInTheSameCellIsANewMistake)
+{
+    EnterValue(m_cellIndex, GetWrongValue(m_cellIndex));
+    EnterValue(m_cellIndex, GetOtherWrongValue(m_cellIndex));
+
+    EXPECT_EQ(m_game->GetMistakeCount(), 2u);
+}
+
+TEST_F(GameMoveTests, ValueOutsideOneToNineIsIgnored)
+{
+    EnterValue(m_cellIndex, kEmptyValue);
+    EnterValue(m_cellIndex, kMaxValue + 1);
+
+    EXPECT_EQ(GetCellState(m_cellIndex), ECellState::Empty);
+    EXPECT_EQ(m_game->GetMistakeCount(), 0u);
+}
+
+TEST_F(GameMoveTests, ValueOutsideOneToNineDoesNotReplaceAWrongValue)
+{
+    EnterValue(m_cellIndex, GetWrongValue(m_cellIndex));
+    EnterValue(m_cellIndex, kEmptyValue);
+
+    EXPECT_EQ(GetCellValue(m_cellIndex), GetWrongValue(m_cellIndex));
     EXPECT_EQ(m_game->GetMistakeCount(), 1u);
 }
 

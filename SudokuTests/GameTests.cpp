@@ -1,6 +1,7 @@
 #include "PuzzleGenerator.h"
 #include "helpers/GameCreationTests.h"
 
+#include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
 #include <memory>
@@ -35,6 +36,7 @@ protected:
 
 TEST_F(GameTests, GameAsksForOnePuzzleOfItsDifficulty)
 {
+    EXPECT_TRUE(::testing::Mock::VerifyAndClearExpectations(&m_generator));
 }
 
 TEST_F(GameTests, CellValuesComeFromThePuzzle)
@@ -87,7 +89,7 @@ TEST_F(ProducedGameTests, ProducedGameHasTheGivenCellCountOfItsDifficulty)
     std::size_t givenCellCount = 0;
     for (std::size_t cellIndex = 0; cellIndex < kCellCount; ++cellIndex)
     {
-        if (m_game->IsCellGiven(cellIndex / kBoardSize, cellIndex % kBoardSize))
+        if (m_game->IsCellGiven(GetCellRow(cellIndex), GetCellColumn(cellIndex)))
         {
             ++givenCellCount;
         }

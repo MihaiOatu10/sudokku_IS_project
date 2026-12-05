@@ -44,6 +44,24 @@ TEST_F(BoardTests, ReadingOutsideTheBoardThrows)
     EXPECT_THROW(m_board.GetValue(0, kBoardSize), std::out_of_range);
 }
 
+TEST_F(BoardTests, CellIndexIsSplitIntoRowAndColumn)
+{
+    EXPECT_EQ(GetCellRow(0), 0u);
+    EXPECT_EQ(GetCellColumn(0), 0u);
+    EXPECT_EQ(GetCellRow(kBoardSize + 1), 1u);
+    EXPECT_EQ(GetCellColumn(kBoardSize + 1), 1u);
+    EXPECT_EQ(GetCellRow(kCellCount - 1), kBoardSize - 1);
+    EXPECT_EQ(GetCellColumn(kCellCount - 1), kBoardSize - 1);
+}
+
+TEST_F(BoardTests, OnlyOneToNineAreValidValues)
+{
+    EXPECT_TRUE(Board::IsValidValue(kMinValue));
+    EXPECT_TRUE(Board::IsValidValue(kMaxValue));
+    EXPECT_FALSE(Board::IsValidValue(kEmptyValue));
+    EXPECT_FALSE(Board::IsValidValue(kMaxValue + 1));
+}
+
 TEST_F(BoardTests, ValueOutsideOneToNineCannotBePlaced)
 {
     EXPECT_FALSE(m_board.CanPlace(0, 0, kEmptyValue));

@@ -99,4 +99,15 @@ TEST_F(GameListenerTests, RemovedListenerIsNotNotified)
     WinGame();
 }
 
+TEST_F(GameListenerTests, ListenerRemovingItselfWhenNotifiedDoesNotStopTheOthers)
+{
+    m_game->AddListener(&m_otherListener);
+
+    EXPECT_CALL(m_listener, OnGameOver(EGameState::Won)).WillOnce([this](EGameState) {
+        m_game->RemoveListener(&m_listener);
+    });
+    EXPECT_CALL(m_otherListener, OnGameOver(EGameState::Won)).Times(1);
+    WinGame();
+}
+
 }

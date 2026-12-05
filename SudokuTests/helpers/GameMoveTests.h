@@ -23,7 +23,7 @@ protected:
         std::vector<std::size_t> emptyCellIndexes;
         for (std::size_t cellIndex = 0; cellIndex < kCellCount; ++cellIndex)
         {
-            if (s_puzzle.IsEmpty(cellIndex / kBoardSize, cellIndex % kBoardSize))
+            if (s_puzzle.IsEmpty(GetCellRow(cellIndex), GetCellColumn(cellIndex)))
             {
                 emptyCellIndexes.push_back(cellIndex);
             }
@@ -37,7 +37,7 @@ protected:
 
     static int GetCorrectValue(std::size_t cellIndex)
     {
-        return s_solution.GetValue(cellIndex / kBoardSize, cellIndex % kBoardSize);
+        return s_solution.GetValue(GetCellRow(cellIndex), GetCellColumn(cellIndex));
     }
 
     static int GetWrongValue(std::size_t cellIndex)
@@ -45,9 +45,14 @@ protected:
         return GetCorrectValue(cellIndex) % kMaxValue + kMinValue;
     }
 
+    static int GetOtherWrongValue(std::size_t cellIndex)
+    {
+        return (GetCorrectValue(cellIndex) + 1) % kMaxValue + kMinValue;
+    }
+
     void SelectCell(std::size_t cellIndex)
     {
-        m_game->SelectCell(cellIndex / kBoardSize, cellIndex % kBoardSize);
+        m_game->SelectCell(GetCellRow(cellIndex), GetCellColumn(cellIndex));
     }
 
     void EnterValue(std::size_t cellIndex, int value)
@@ -95,12 +100,12 @@ protected:
 
     int GetCellValue(std::size_t cellIndex) const
     {
-        return m_game->GetCellValue(cellIndex / kBoardSize, cellIndex % kBoardSize);
+        return m_game->GetCellValue(GetCellRow(cellIndex), GetCellColumn(cellIndex));
     }
 
     ECellState GetCellState(std::size_t cellIndex) const
     {
-        return m_game->GetCellState(cellIndex / kBoardSize, cellIndex % kBoardSize);
+        return m_game->GetCellState(GetCellRow(cellIndex), GetCellColumn(cellIndex));
     }
 
     std::array<int, kCellCount> GetGameValues() const
