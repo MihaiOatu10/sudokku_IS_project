@@ -15,6 +15,15 @@ protected:
         m_game->AddListener(&m_listener);
     }
 
+    void ExpectMistakeCountNotifications(MockGameListener& listener, std::size_t mistakeCount)
+    {
+        ::testing::InSequence sequence;
+        for (std::size_t count = 1; count <= mistakeCount; ++count)
+        {
+            EXPECT_CALL(listener, OnMistakeCountChanged(count)).Times(1);
+        }
+    }
+
     ::testing::StrictMock<MockGameListener> m_listener;
     ::testing::StrictMock<MockGameListener> m_otherListener;
 };
@@ -29,6 +38,7 @@ TEST_F(GameListenerTests, WinningTheGameNotifiesWonOnce)
 
 TEST_F(GameListenerTests, LosingTheGameNotifiesLostOnce)
 {
+    ExpectMistakeCountNotifications(m_listener, kMaxMistakes);
     MakeMistakes(kMaxMistakes - 1);
 
     EXPECT_CALL(m_listener, OnGameOver(EGameState::Lost)).Times(1);
@@ -40,9 +50,26 @@ TEST_F(GameListenerTests, CorrectMovesThatDoNotCompleteTheBoardNotifyNothing)
     FillEveryEmptyCellCorrectlyButTheLast();
 }
 
-TEST_F(GameListenerTests, MistakesBelowTheLimitNotifyNothing)
+TEST_F(GameListenerTests, EveryMistakeNotifiesTheNewMistakeCount)
 {
+    ExpectMistakeCountNotifications(m_listener, kMaxMistakes - 1);
     MakeMistakes(kMaxMistakes - 1);
+}
+
+TEST_F(GameListenerTests, EnteringTheSameWrongValueAgainNotifiesNothing)
+{
+    ExpectMistakeCountNotifications(m_listener, 1);
+    EnterValue(m_cellIndex, GetWrongValue(m_cellIndex));
+    EnterValue(m_cellIndex, GetWrongValue(m_cellIndex));
+}
+
+TEST_F(GameListenerTests, EveryListenerIsNotifiedOfMistakes)
+{
+    m_game->AddListener(&m_otherListener);
+
+    ExpectMistakeCountNotifications(m_listener, 1);
+    ExpectMistakeCountNotifications(m_otherListener, 1);
+    MakeMistake(0);
 }
 
 TEST_F(GameListenerTests, MovesAfterTheGameIsWonNotifyNothing)
@@ -57,6 +84,7 @@ TEST_F(GameListenerTests, MovesAfterTheGameIsWonNotifyNothing)
 
 TEST_F(GameListenerTests, MovesAfterTheGameIsLostNotifyNothing)
 {
+    ExpectMistakeCountNotifications(m_listener, kMaxMistakes);
     EXPECT_CALL(m_listener, OnGameOver(EGameState::Lost)).Times(1);
     MakeMaxMistakes();
     ::testing::Mock::VerifyAndClearExpectations(&m_listener);

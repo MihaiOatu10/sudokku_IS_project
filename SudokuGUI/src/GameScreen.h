@@ -23,6 +23,7 @@ class GameScreen : public IGameListener
     GameScreen(IMenu& menu, const sf::Font& font);
 
     void Start(IGame& game);
+    void OnMistakeCountChanged(std::size_t mistakeCount) override;
     void OnGameOver(EGameState state) override;
 
     void Draw(sf::RenderTarget& target, const IGame& game) const;
@@ -34,8 +35,7 @@ class GameScreen : public IGameListener
     sf::Vector2f GetBoardTopLeft() const;
     sf::Vector2f GetNumberPadTopLeft() const;
     void InitializeMistakesText();
-    void UpdateMistakesText(const IGame& game);
-    void EnterValue(int value, IGame& game);
+    void UpdateMistakesText(std::size_t mistakeCount);
     void HandleGameplayClick(sf::Vector2f mousePosition, IGame& game);
     void HandleEndPanelClick(sf::Vector2f mousePosition, IGame& game);
     void ReturnToMenu(IGame& game);

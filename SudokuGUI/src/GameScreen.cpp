@@ -55,7 +55,12 @@ void GameScreen::Start(IGame& game)
     m_difficultyTitle.emplace(m_font, GetDifficultyName(game.GetDifficulty()), kDifficultyTitleFontSize,
                               kDifficultyTitleSpacing);
     m_difficultyTitle->CenterAbove(GetBoardTopLeft(), kBoardPixelSize, kDifficultyTitleBoardSpacing);
-    UpdateMistakesText(game);
+    UpdateMistakesText(game.GetMistakeCount());
+}
+
+void GameScreen::OnMistakeCountChanged(std::size_t mistakeCount)
+{
+    UpdateMistakesText(mistakeCount);
 }
 
 void GameScreen::OnGameOver(EGameState state)
@@ -114,14 +119,8 @@ void GameScreen::HandleKeyPress(sf::Keyboard::Key key, IGame& game)
     }
     if (const std::optional<int> digit = MapKeyToDigit(key))
     {
-        EnterValue(*digit, game);
+        game.EnterValue(*digit);
     }
-}
-
-void GameScreen::EnterValue(int value, IGame& game)
-{
-    game.EnterValue(value);
-    UpdateMistakesText(game);
 }
 
 void GameScreen::HandleGameplayClick(sf::Vector2f mousePosition, IGame& game)
@@ -133,7 +132,7 @@ void GameScreen::HandleGameplayClick(sf::Vector2f mousePosition, IGame& game)
     }
     if (const std::optional<int> value = m_numberPad.FindValueAt(mousePosition, game))
     {
-        EnterValue(*value, game);
+        game.EnterValue(*value);
     }
 }
 
@@ -172,9 +171,9 @@ void GameScreen::InitializeMistakesText()
     m_mistakesText.setPosition({padTopLeft.x + kPadWidth / kHalf, padTopLeft.y + kPadHeight + kMistakesPadSpacing});
 }
 
-void GameScreen::UpdateMistakesText(const IGame& game)
+void GameScreen::UpdateMistakesText(std::size_t mistakeCount)
 {
-    m_mistakesText.setString(std::string(kMistakesPrefix) + std::to_string(game.GetMistakeCount()) +
+    m_mistakesText.setString(std::string(kMistakesPrefix) + std::to_string(mistakeCount) +
                              std::string(kMistakesSeparator) + std::to_string(kMaxMistakes));
     const sf::FloatRect bounds = m_mistakesText.getLocalBounds();
     m_mistakesText.setOrigin({bounds.getCenter().x, bounds.position.y});

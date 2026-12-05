@@ -36,6 +36,16 @@ private:
     void UpdateState(std::size_t row, std::size_t column);
     void EndGame(EGameState state);
 
+    template <typename Notification>
+    void NotifyListeners(Notification notify) const
+    {
+        const std::vector<IGameListener*> listenersToNotify = m_listeners;
+        for (IGameListener* listener : listenersToNotify)
+        {
+            notify(*listener);
+        }
+    }
+
     std::vector<IGameListener*> m_listeners;
     EDifficulty m_difficulty;
     Board m_puzzle;

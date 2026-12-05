@@ -157,6 +157,7 @@ void Game::UpdateState(std::size_t row, std::size_t column)
     if (GetCellState(row, column) == ECellState::Wrong)
     {
         ++m_mistakeCount;
+        NotifyListeners([this](IGameListener& listener) { listener.OnMistakeCountChanged(m_mistakeCount); });
         if (m_mistakeCount >= kMaxMistakes)
         {
             EndGame(EGameState::Lost);
@@ -171,11 +172,7 @@ void Game::UpdateState(std::size_t row, std::size_t column)
 void Game::EndGame(EGameState state)
 {
     m_state = state;
-    const std::vector<IGameListener*> listenersToNotify = m_listeners;
-    for (IGameListener* listener : listenersToNotify)
-    {
-        listener->OnGameOver(state);
-    }
+    NotifyListeners([state](IGameListener& listener) { listener.OnGameOver(state); });
 }
 
 }
