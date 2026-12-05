@@ -143,7 +143,8 @@ bool Game::CanEnterValue(std::size_t row, std::size_t column, int value) const
     const ECellState cellState = GetCellState(row, column);
     const bool isLocked = cellState == ECellState::Given || cellState == ECellState::Correct;
 
-    return m_state == EGameState::InProgress && !isLocked && m_board.GetValue(row, column) != value;
+    return m_state == EGameState::InProgress && !isLocked && m_board.GetValue(row, column) != value &&
+           !IsValueCompleted(value);
 }
 
 void Game::UpdateState(std::size_t row, std::size_t column)

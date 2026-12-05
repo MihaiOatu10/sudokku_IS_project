@@ -130,6 +130,12 @@ protected:
         }
     }
 
+    std::size_t FindEmptyCellOfAnotherValue() const
+    {
+        return *std::ranges::find_if(s_emptyCellIndexes,
+                                     [this](std::size_t cellIndex) { return GetCorrectValue(cellIndex) != m_value; });
+    }
+
     const int m_value = GetCorrectValue(m_cellIndex);
 };
 
@@ -150,14 +156,24 @@ TEST_F(GameValueCompletionTests, PlacingAValueCorrectlyInAllItsCellsCompletesOnl
 
 TEST_F(GameValueCompletionTests, WrongPlacementOfAValueDoesNotCountTowardsCompletingIt)
 {
-    const std::size_t wrongCellIndex = *std::ranges::find_if(
-        s_emptyCellIndexes, [this](std::size_t cellIndex) { return GetCorrectValue(cellIndex) != m_value; });
+    const std::size_t wrongCellIndex = FindEmptyCellOfAnotherValue();
 
     FillEmptyCellsOfTheValueExcept(m_cellIndex);
     EnterValue(wrongCellIndex, m_value);
 
     EXPECT_EQ(GetCellState(wrongCellIndex), ECellState::Wrong);
     EXPECT_FALSE(m_game->IsValueCompleted(m_value));
+}
+
+TEST_F(GameValueCompletionTests, CompletedValueCannotBeEnteredAgain)
+{
+    const std::size_t otherCellIndex = FindEmptyCellOfAnotherValue();
+
+    FillEmptyCellsOfTheValueExcept(std::nullopt);
+    EnterValue(otherCellIndex, m_value);
+
+    EXPECT_EQ(GetCellState(otherCellIndex), ECellState::Empty);
+    EXPECT_EQ(m_game->GetMistakeCount(), 0u);
 }
 
 TEST_F(GameValueCompletionTests, ValueOutsideOneToNineIsNeverCompleted)
